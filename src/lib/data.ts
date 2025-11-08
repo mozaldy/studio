@@ -51,12 +51,11 @@ export const portfolioData: PortfolioData = {
   about: {
     description: "I'm a passionate developer with a knack for creating stunning visual experiences. My journey into tech started with a fascination for video games, which evolved into a love for web development and 3D graphics. I thrive on solving complex problems and turning ideas into reality. When I'm not coding, you can find me exploring virtual worlds or creating digital art.",
     skills: [
-      { name: 'React / Next.js', level: 95 },
-      { name: 'Three.js / WebGL', level: 90 },
+      { name: 'React', level: 95 },
+      { name: 'Next.js', level: 92 },
       { name: 'TypeScript', level: 85 },
-      { name: 'Node.js', level: 80 },
-      { name: 'UI/UX Design', level: 88 },
-      { name: 'GraphQL', level: 75 },
+      { name: 'Python', level: 88 },
+      { name: 'C', level: 75 },
     ],
   },
   education: [

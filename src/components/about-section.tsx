@@ -15,7 +15,7 @@ export function AboutSection() {
         </div>
         <div className="flex flex-col justify-center space-y-4">
           <h3 className="font-headline text-3xl font-bold tracking-tighter">My Skillset</h3>
-          <Skills skills={skills} />
+          <Skills skills={skills.filter(s => !['Python', 'C'].includes(s.name))} />
         </div>
       </div>
     </section>
