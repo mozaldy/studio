@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import React from 'react';
 
@@ -53,20 +53,29 @@ export const techLogoMap: { [key: string]: React.ElementType } = {
 
 type LogoComponent = React.ElementType;
 
-const getRandomPosition = (width: number, height: number) => ({
-  x: Math.random() * width,
-  y: Math.random() * height,
+const getRandomPosition = (width: number, height: number, margin: number) => ({
+  x: Math.random() * (width - 2 * margin) + margin,
+  y: Math.random() * (height - 2 * margin) + margin,
 });
 
+
 export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
-  const [positions, setPositions] = useState<Array<{ x: number, y: number }>>([]);
+  const [positions, setPositions] = useState<Array<{ x: number, y: number, tx: number, ty: number }>>([]);
   const [animate, setAnimate] = useState(false);
+
+  const initialPositions = useMemo(() => {
+    if (typeof window === 'undefined') return [];
+    const margin = 100; // Keep logos away from the edges
+    return logos.map(() => getRandomPosition(window.innerWidth, window.innerHeight, margin));
+  }, [logos]);
 
   useEffect(() => {
     setPositions(
       logos.map(() => ({
         x: window.innerWidth / 2,
         y: window.innerHeight / 2,
+        tx: 0,
+        ty: 0,
       }))
     );
     const timer = setTimeout(() => setAnimate(true), 100);
@@ -75,18 +84,30 @@ export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
 
   useEffect(() => {
     if (animate) {
-      const moveLogos = () => {
-        setPositions(
-          logos.map(() => getRandomPosition(window.innerWidth, window.innerHeight))
-        );
-      }
-      moveLogos(); // Initial move
+      // Set initial target positions
+      setPositions(currentPositions =>
+        currentPositions.map((pos, index) => ({
+          ...pos,
+          x: initialPositions[index].x,
+          y: initialPositions[index].y,
+          tx: 0,
+          ty: 0,
+        }))
+      );
       
-      const interval = setInterval(moveLogos, 4000); // Move every 4 seconds
+      const interval = setInterval(() => {
+        setPositions(currentPositions =>
+            currentPositions.map((pos, index) => ({
+              ...pos,
+              tx: (Math.random() - 0.5) * 40, // max translation X (px)
+              ty: (Math.random() - 0.5) * 40, // max translation Y (px)
+            }))
+        );
+      }, 4000); 
 
       return () => clearInterval(interval);
     }
-  }, [animate, logos]);
+  }, [animate, logos, initialPositions]);
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden">
@@ -94,7 +115,7 @@ export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
         <div
           key={index}
           className={cn(
-            'absolute text-primary/30 transition-all duration-1000 ease-out',
+            'absolute text-primary/30',
             animate ? 'opacity-100' : 'opacity-0'
           )}
           style={{
@@ -104,7 +125,7 @@ export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
             transitionDuration: animate ? '4000ms' : '1000ms',
             transitionTimingFunction: 'ease-in-out',
             transitionDelay: `${animate && index * 50}ms`,
-            transform: `translate(-50%, -50%) scale(${animate ? 1 : 0.2})`,
+            transform: `translate(calc(-50% + ${positions[index]?.tx || 0}px), calc(-50% + ${positions[index]?.ty || 0}px)) scale(${animate ? 1 : 0.2})`,
           }}
         >
           <Logo className="h-10 w-10 md:h-16 md:w-16" />
