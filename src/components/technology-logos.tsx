@@ -75,9 +75,16 @@ export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
 
   useEffect(() => {
     if (animate) {
-      setPositions(
-        logos.map(() => getRandomPosition(window.innerWidth, window.innerHeight))
-      );
+      const moveLogos = () => {
+        setPositions(
+          logos.map(() => getRandomPosition(window.innerWidth, window.innerHeight))
+        );
+      }
+      moveLogos(); // Initial move
+      
+      const interval = setInterval(moveLogos, 4000); // Move every 4 seconds
+
+      return () => clearInterval(interval);
     }
   }, [animate, logos]);
 
@@ -93,7 +100,10 @@ export function TechnologyLogos({ logos }: { logos: LogoComponent[] }) {
           style={{
             left: positions[index]?.x,
             top: positions[index]?.y,
-            transitionDelay: `${animate ? index * 50 : 0}ms`,
+            transitionProperty: 'transform, opacity, top, left',
+            transitionDuration: animate ? '4000ms' : '1000ms',
+            transitionTimingFunction: 'ease-in-out',
+            transitionDelay: `${animate && index * 50}ms`,
             transform: `translate(-50%, -50%) scale(${animate ? 1 : 0.2})`,
           }}
         >
